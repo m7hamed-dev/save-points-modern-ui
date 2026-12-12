@@ -19,10 +19,14 @@ class ColorHeaderBand extends StatelessWidget {
     this.onClose,
     this.enablePulse = false,
     this.height = defaultHeight,
+    this.title,
   });
 
   /// Height of the band itself, before the icon overhangs it.
   static const double defaultHeight = 110;
+
+  /// Height of the band with no icon: room for [title] and the close chip.
+  static const double compactHeight = 60;
 
   /// How far the floating icon hangs below the band.
   ///
@@ -32,8 +36,7 @@ class ColorHeaderBand extends StatelessWidget {
 
   /// Top padding the content below the band needs, given whether there is an
   /// icon overhanging it.
-  static double contentTopPadding({required bool hasIcon}) =>
-      hasIcon ? 44 : 28;
+  static double contentTopPadding({required bool hasIcon}) => hasIcon ? 44 : 28;
 
   final Color startColor;
   final Color endColor;
@@ -48,6 +51,10 @@ class ColorHeaderBand extends StatelessWidget {
 
   final bool enablePulse;
   final double height;
+
+  /// Shown on the band itself, at its start, in white. For a band with no
+  /// [icon]; with one, the surface puts its title under the icon.
+  final String? title;
 
   @override
   Widget build(BuildContext context) {
@@ -83,10 +90,33 @@ class ColorHeaderBand extends StatelessWidget {
           ),
         ),
 
+        if (title != null)
+          PositionedDirectional(
+            start: 20,
+            end: onClose != null ? 52 : 20,
+            top: 0,
+            bottom: 0,
+            child: Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: Text(
+                title!,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w700,
+                  color: Colors.white,
+                ),
+              ),
+            ),
+          ),
+
         if (onClose != null)
-          Positioned(
-            top: 12,
-            right: 12,
+          PositionedDirectional(
+            // At the end, as a close button is in either direction; it
+            // stayed on the right in Arabic.
+            top: title != null ? (height - 28) / 2 : 12,
+            end: 12,
             child: Material(
               color: Colors.transparent,
               child: InkWell(

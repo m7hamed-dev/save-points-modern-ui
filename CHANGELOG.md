@@ -5,6 +5,38 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.2.0] - 2026-12-12
+
+Bottom sheets that fit a phone.
+
+### Added
+
+- **`SavePointsBottomsheet.show(expand: true)`** gives the child the sheet's
+  full height without wrapping it in a scroll view. It is for children that
+  scroll themselves, such as a search field over a list. The sheet still
+  shrinks to the space above the keyboard, so the child no longer needs a
+  fixed height, which the keyboard used to push into an overflow.
+- **`contentPadding`** sets the space around the child.
+
+### Changed
+
+- **A `colorHeader` sheet with no `icon` gets a compact 60dp band**
+  (`ColorHeaderBand.compactHeight`), with the title on the band. It used to
+  get an empty 110dp gradient with the title below it. With an icon nothing
+  changes. The compact sheet's content padding is 16 instead of 28.
+- **The close chip is at the end of the band**, so it sits on the left in a
+  right-to-left app. It used to stay on the right.
+- **Content stays clear of the home indicator**: the bottom system inset is
+  added under the content while the keyboard is down.
+
+### Fixed
+
+- **`ListTile`s and other ink in a sheet paint their splashes.** The child
+  gets its own transparent `Material`. Before, the nearest one was under the
+  sheet's coloured box, which hid the ink, and Flutter asserted.
+
+No API was removed, so `^2.0.0` resolves here.
+
 ## [2.1.0] - 2026-11-14
 
 The `material_ui` line catches up with

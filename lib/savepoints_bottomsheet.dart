@@ -85,6 +85,17 @@ class SavePointsBottomsheet {
     bool hideLikeCircle = false,
     ContentDesignStyle? designStyle,
 
+    /// Fills the sheet to its full height and gives [child] that height,
+    /// without wrapping it in a scroll view: for a child that scrolls
+    /// itself, such as a list with a search field above it. The sheet still
+    /// shrinks to the space above the keyboard, so the child never needs a
+    /// fixed height that the keyboard would push off the screen.
+    bool expand = false,
+
+    /// Space around [child]. Defaults to the design style's own padding,
+    /// and to a compact one on a `colorHeader` sheet with no [icon].
+    EdgeInsetsGeometry? contentPadding,
+
     /// Backdrop blur sigma for the barrier behind the sheet.
     ///
     /// Falls back to the enclosing [SavePointsTheme], then to
@@ -158,6 +169,8 @@ class SavePointsBottomsheet {
             enableDrag: finalEnableDrag,
             maxHeight: maxHeight,
             isScrollControlled: isScrollControlled,
+            expand: expand,
+            contentPadding: contentPadding,
             designStyle:
                 designStyle ?? spTheme?.designStyle ?? defaultDesignStyle,
             blur: finalBlur,

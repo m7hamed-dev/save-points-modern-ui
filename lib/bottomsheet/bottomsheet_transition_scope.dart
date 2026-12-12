@@ -32,6 +32,8 @@ class BottomsheetTransitionScope extends StatefulWidget {
     required this.enableDrag,
     this.maxHeight,
     required this.isScrollControlled,
+    this.expand = false,
+    this.contentPadding,
     this.designStyle,
     this.blur,
     this.backdropFilter,
@@ -61,6 +63,8 @@ class BottomsheetTransitionScope extends StatefulWidget {
   final bool enableDrag;
   final double? maxHeight;
   final bool isScrollControlled;
+  final bool expand;
+  final EdgeInsetsGeometry? contentPadding;
   final ContentDesignStyle? designStyle;
   final double? blur;
   final ImageFilter? backdropFilter;
@@ -107,6 +111,8 @@ class _BottomsheetTransitionScopeState
             enableDrag: widget.enableDrag,
             maxHeight: widget.maxHeight,
             isScrollControlled: widget.isScrollControlled,
+            expand: widget.expand,
+            contentPadding: widget.contentPadding,
             designStyle: widget.designStyle,
             blur: widget.blur,
             backdropFilter: widget.backdropFilter,

@@ -31,6 +31,8 @@ class ModernBottomsheet extends StatefulWidget {
     this.enableDrag = true,
     this.maxHeight,
     this.isScrollControlled = false,
+    this.expand = false,
+    this.contentPadding,
     this.blur = 20.0,
     this.backdropFilter,
     this.designStyle,
@@ -49,6 +51,12 @@ class ModernBottomsheet extends StatefulWidget {
   final bool enableDrag;
   final double? maxHeight;
   final bool isScrollControlled;
+
+  /// See `SavePointsBottomsheet.show`.
+  final bool expand;
+
+  /// See `SavePointsBottomsheet.show`.
+  final EdgeInsetsGeometry? contentPadding;
 
   /// Optional blur sigma for the glassmorphism backdrop. When null, defaults to 20.
   /// Set to 0 to disable blur. Ignored when [backdropFilter] is non-null.
@@ -158,7 +166,7 @@ class _ModernBottomsheetState extends State<ModernBottomsheet>
         child: Container(
           constraints: BoxConstraints(
             maxHeight: maxHeight,
-            minHeight: minHeight,
+            minHeight: widget.expand ? maxHeight : minHeight,
           ),
           child: ClipRRect(
             borderRadius: const BorderRadius.only(
@@ -218,14 +226,8 @@ class _ModernBottomsheetState extends State<ModernBottomsheet>
                         ),
                       )
                     else if (widget.child != null)
-                      Flexible(
-                        child: RepaintBoundary(
-                          child: SingleChildScrollView(
-                            physics: const ClampingScrollPhysics(),
-                            child: widget.child!,
-                          ),
-                        ),
-                      ),
+                      _body(),
+                    SizedBox(height: _bottomInset(context)),
                   ],
                 ),
               ),
@@ -240,6 +242,7 @@ class _ModernBottomsheetState extends State<ModernBottomsheet>
     BuildContext context,
     BottomsheetColorConfig colorConfig,
   ) {
+    final hasIcon = widget.icon != null;
     // Get keyboard height to adjust max height accordingly
     final viewInsets = MediaQuery.viewInsetsOf(context);
     final keyboardHeight = viewInsets.bottom;
@@ -266,7 +269,7 @@ class _ModernBottomsheetState extends State<ModernBottomsheet>
         child: Container(
           constraints: BoxConstraints(
             maxHeight: maxHeight,
-            minHeight: minHeight,
+            minHeight: widget.expand ? maxHeight : minHeight,
           ),
           decoration: BoxDecoration(
             color: colorConfig.backgroundColor,
@@ -291,7 +294,10 @@ class _ModernBottomsheetState extends State<ModernBottomsheet>
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  // Colored header with icon - enhanced gradient
+                  // Colored header: the full band with its floating icon,
+                  // or, with no icon, a compact band that holds the title,
+                  // so a sheet of options or a form is not topped by an
+                  // empty 110dp swatch.
                   ColorHeaderBand(
                     startColor: colorConfig.headerColor,
                     endColor: colorConfig.headerColorEnd,
@@ -300,22 +306,27 @@ class _ModernBottomsheetState extends State<ModernBottomsheet>
                     iconColor: colorConfig.iconColor,
                     iconBackgroundColor: colorConfig.iconBackgroundColor,
                     enablePulse: resolvePulse(context),
+                    title: hasIcon ? null : widget.title,
+                    height: hasIcon
+                        ? ColorHeaderBand.defaultHeight
+                        : ColorHeaderBand.compactHeight,
                     onClose: () => Navigator.of(context).pop(),
                   ),
                   // Content area with enhanced spacing
                   Flexible(
+                    fit: widget.expand ? FlexFit.tight : FlexFit.loose,
                     child: Padding(
-                      padding: EdgeInsets.only(
-                        top: widget.icon != null ? 44 : 28,
-                        left: 28,
-                        right: 28,
-                        bottom: 28,
-                      ),
+                      padding: (widget.contentPadding ??
+                              (hasIcon
+                                  ? const EdgeInsets.fromLTRB(28, 44, 28, 28)
+                                  : const EdgeInsets.fromLTRB(16, 16, 16, 16)))
+                          .add(EdgeInsets.only(bottom: _bottomInset(context))),
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          // Title with enhanced typography
-                          if (widget.title != null) ...[
+                          // Title with enhanced typography, under the icon;
+                          // a sheet with no icon has it in the band.
+                          if (hasIcon && widget.title != null) ...[
                             RepaintBoundary(
                               child: Text(
                                 widget.title!,
@@ -339,14 +350,7 @@ class _ModernBottomsheetState extends State<ModernBottomsheet>
                               ),
                             )
                           else if (widget.child != null)
-                            Flexible(
-                              child: RepaintBoundary(
-                                child: SingleChildScrollView(
-                                  physics: const ClampingScrollPhysics(),
-                                  child: widget.child!,
-                                ),
-                              ),
-                            ),
+                            _body(),
                         ],
                       ),
                     ),
@@ -358,6 +362,32 @@ class _ModernBottomsheetState extends State<ModernBottomsheet>
         ),
       ),
     );
+  }
+
+  /// The child below the header: as it is in a sheet that [expand]s, which
+  /// gives it the height left; in a scroll view otherwise, as tall as it
+  /// needs up to the sheet's limit.
+  Widget _body() {
+    // Its own transparent Material: list tiles and ink paint on the nearest
+    // one, which was under the sheet's coloured box, so their splashes were
+    // hidden and Flutter asserted.
+    final child = Material(type: MaterialType.transparency, child: widget.child);
+    if (widget.expand) return Expanded(child: RepaintBoundary(child: child));
+    return Flexible(
+      child: RepaintBoundary(
+        child: SingleChildScrollView(
+          physics: const ClampingScrollPhysics(),
+          child: child,
+        ),
+      ),
+    );
+  }
+
+  /// The home indicator's strip, kept clear under the content unless the
+  /// keyboard already covers it.
+  double _bottomInset(BuildContext context) {
+    if (MediaQuery.viewInsetsOf(context).bottom > 0) return 0;
+    return MediaQuery.viewPaddingOf(context).bottom;
   }
 
   ImageFilter? _getBackdropFilter(double? blur, ImageFilter? backdropFilter) {
